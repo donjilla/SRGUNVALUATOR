@@ -1,0 +1,9 @@
+{
+  "name": "survivalready-gun-valuator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Internal firearm valuation tool for SurvivalReady staff. AI-assisted market research plus a shared valuation ledger.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
