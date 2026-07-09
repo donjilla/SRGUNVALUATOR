@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SurvivalReady — Firearm Valuation Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img
+      class="brand-logo"
+      id="brand-logo"
+      src="https://survivalready.com/wp-content/uploads/2021/09/survival-ready-site-logo.webp"
+      alt="Survival Ready"
+      onerror="this.classList.add('logo-broken'); document.getElementById('brand-fallback').classList.add('fallback-visible');"
+    />
+    <span class="brand-mark" id="brand-fallback">SURVIVAL READY</span>
+    <span class="brand-sub">Firearm Valuation Desk</span>
+  </div>
+  <div class="topbar-right">Internal staff tool — not a legal appraisal</div>
+</header>
+
+<main class="layout">
+
+  <section class="panel intake">
+    <h1>Intake</h1>
+    <p class="hint">Enter what you know, then build a research prompt to paste into Claude.ai. A photo is optional here — it's saved with the record for reference, and you can attach it directly in your Claude.ai chat too if you want a condition read.</p>
+
+    <form id="intake-form">
+      <div class="field-row">
+        <label>Make <span class="req">*</span>
+          <input type="text" name="make" required placeholder="e.g. Remington" />
+        </label>
+        <label>Model <span class="req">*</span>
+          <input type="text" name="model" required placeholder="e.g. 870 Wingmaster" />
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label>Caliber / Gauge
+          <input type="text" name="caliber" placeholder="e.g. 12ga" />
+        </label>
+        <label>Type
+          <select name="type">
+            <option value="">Select…</option>
+            <option>Pistol</option>
+            <option>Revolver</option>
+            <option>Rifle</option>
+            <option>Shotgun</option>
+            <option>NFA / Class III</option>
+            <option>Antique / Curio & Relic</option>
+            <option>Airgun</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label>Approx. Year / Era
+          <input type="text" name="year" placeholder="e.g. 1978 or 'pre-64'" />
+        </label>
+        <label>Serial Number
+          <input type="text" name="serial" placeholder="internal reference only" />
+        </label>
+      </div>
+
+      <label class="full">Condition
+        <select name="condition">
+          <option value="">Not specified</option>
+          <option>New / NIB</option>
+          <option>Excellent</option>
+          <option>Very Good</option>
+          <option>Good</option>
+          <option>Fair</option>
+          <option>Poor</option>
+        </select>
+      </label>
+
+      <label class="full">Accessories / Modifications
+        <input type="text" name="accessories" placeholder="e.g. box, extra mag, aftermarket optic" />
+      </label>
+
+      <label class="full">Notes
+        <textarea name="notes" rows="2" placeholder="Anything else worth knowing — import marks, refinishing, provenance, etc."></textarea>
+      </label>
+
+      <label class="full">Other reference value (optional)
+        <input type="number" name="referenceValue" placeholder="e.g. Blue Book or other print/online reference, if consulted" />
+      </label>
+
+      <label class="full dropzone" id="dropzone">
+        <input type="file" name="photo" id="photo-input" accept="image/*" hidden />
+        <span id="dropzone-label">Click or drag a photo here</span>
+        <img id="photo-preview" alt="" hidden />
+      </label>
+
+      <label class="full">Staff name
+        <input type="text" name="staff" placeholder="who's running this valuation?" />
+      </label>
+
+      <button type="submit" id="research-btn">Build research prompt</button>
+    </form>
+  </section>
+
+  <section class="panel result-panel">
+    <h1>Research &amp; Save</h1>
+
+    <div id="result-empty" class="empty-state">
+      Fill in at least make and model on the left, then click "Build research prompt." Paste what you get into Claude.ai, then log the estimate back here.
+    </div>
+
+    <div id="research-flow" hidden>
+      <div class="step">
+        <h3>1. Copy into Claude.ai</h3>
+        <textarea id="prompt-box" class="prompt-box" rows="9" readonly></textarea>
+        <div class="step-actions">
+          <button type="button" id="copy-prompt-btn">Copy prompt</button>
+          <a class="btn-link" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude.ai ↗</a>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3>2. Log what Claude found</h3>
+        <div class="field-row">
+          <label>Low estimate ($) <span class="req">*</span>
+            <input type="number" id="low-input" min="0" placeholder="e.g. 450" />
+          </label>
+          <label>High estimate ($) <span class="req">*</span>
+            <input type="number" id="high-input" min="0" placeholder="e.g. 600" />
+          </label>
+        </div>
+        <label>Confidence
+          <select id="confidence-input">
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label>Notes / reasoning / comparables
+          <textarea id="notes-input" rows="4" placeholder="Paste Claude's reasoning, comparable listings, or a short summary here"></textarea>
+        </label>
+        <button type="button" id="save-btn">Save to ledger</button>
+      </div>
+    </div>
+
+    <div id="ticket" class="ticket" hidden>
+      <div class="ticket-head">
+        <span class="ticket-eyebrow">Estimated Value</span>
+        <span class="ticket-stamp" id="confidence-stamp">MEDIUM CONFIDENCE</span>
+      </div>
+      <div class="ticket-price" id="ticket-price">$0 – $0</div>
+      <div class="ticket-item" id="ticket-item">—</div>
+
+      <div class="ticket-section">
+        <h3>Notes</h3>
+        <p id="ticket-notes">—</p>
+      </div>
+
+      <div class="ticket-section" id="ticket-ref-wrap">
+        <h3>Other reference value</h3>
+        <p id="ticket-ref"></p>
+      </div>
+
+      <p class="ticket-saved">✓ Saved to the ledger below</p>
+    </div>
+  </section>
+
+</main>
+
+<section class="ledger-wrap">
+  <div class="perforation"></div>
+  <h1>Valuation Ledger</h1>
+  <p class="hint">Shared across the team — every saved valuation lands here.</p>
+  <div class="ledger-table-wrap">
+    <table class="ledger-table" id="ledger-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Firearm</th>
+          <th>Staff</th>
+          <th>AI Range</th>
+          <th>Reference</th>
+          <th>Confidence</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="ledger-body">
+        <tr><td colspan="7" class="ledger-empty">No valuations saved yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="ledger-footer">Survival Ready — 643 Merchant St, Ambridge, PA — The prepared ain't scared.</p>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
